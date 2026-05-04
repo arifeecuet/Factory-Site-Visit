@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Site Visit</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a0f1e;color:#f0f4ff;min-height:100vh}
+.page{display:none;flex-direction:column;min-height:100vh}
+.page.on{display:flex}
+.hdr{background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:20px 16px 14px;border-bottom:1px solid #1e2d45;flex-shrink:0}
+.hdr h1{font-size:18px;font-weight:800}
+.hdr p{font-size:12px;color:#7a8ba8;margin-top:3px}
+.scrl{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.card{background:#111827;border:1px solid #1e2d45;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:10px;font-weight:800;color:#7a8ba8;text-transform:uppercase;letter-spacing:1px}
+input,textarea{background:#1a2235;border:1px solid #1e2d45;border-radius:8px;padding:11px 13px;font-size:15px;color:#f0f4ff;width:100%;outline:none;font-family:inherit}
+input::placeholder,textarea::placeholder{color:#7a8ba8}
+.btn{border:none;border-radius:9px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;width:100%;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{opacity:0.35;cursor:not-allowed}
+.btn:active{opacity:0.8}
+.b-blue{background:#3b82f6;color:#fff}
+.b-dark{background:#1e293b;color:#f0f4ff;border:1px solid #1e2d45}
+.b-green{background:#10b981;color:#fff}
+.b-orange{background:#f59e0b;color:#0f172a}
+.ftr{padding:14px;background:#111827;border-top:1px solid #1e2d45;flex-shrink:0}
+.gps-ok{background:#052e16;border:1px solid #166534;border-radius:8px;padding:10px;display:none}
+.gps-ok.on{display:block}
+.gps-c{font-size:13px;font-weight:700;color:#4ade80;font-family:monospace}
+.gps-a{font-size:11px;color:#86efac;margin-top:2px}
+.gps-err{background:#450a0a;border:1px solid #7f1d1d;border-radius:8px;padding:10px;font-size:13px;color:#fca5a5;display:none}
+.gps-err.on{display:block}
+.li{background:#111827;border:1px solid #1e2d45;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px}
+.li-n{width:30px;height:30px;border-radius:50%;background:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.li-i{flex:1;min-width:0}
+.li-name{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-c{font-size:11px;color:#7a8ba8;margin-top:2px;font-family:monospace}
+.li-del{background:#450a0a;border:none;border-radius:6px;color:#ef4444;font-size:14px;padding:5px 8px;cursor:pointer;flex-shrink:0}
+.link-box{background:#052e16;border:1px solid #166534;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.link-url{font-size:12px;color:#4ade80;font-family:monospace;word-break:break-all;line-height:1.6}
+.empty{text-align:center;color:#475569;padding:20px;font-size:13px}
+.prog{height:4px;background:#1e293b;border-radius:2px;margin-top:10px;overflow:hidden}
+.prog-f{height:100%;background:#10b981;border-radius:2px;transition:width 0.4s}
+.gps-st{font-size:11px;margin-top:6px}
+.g-on{color:#10b981}
+.g-off{color:#f59e0b}
+.vc{background:#111827;border:1px solid #1e2d45;border-left:5px solid #1e2d45;border-radius:12px;margin-bottom:0}
+.vc.done{border-left-color:#10b981}
+.vb{padding:13px}
+.vt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.v-stop{font-size:10px;color:#7a8ba8;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.v-name{font-size:15px;font-weight:800;margin-top:2px}
+.v-coord{font-size:11px;color:#7a8ba8;margin-top:3px;font-family:monospace}
+.badge{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0}
+.b-done{background:#052e16;color:#4ade80}
+.b-pend{background:#1a2235;color:#7a8ba8}
+.dt{font-size:12px;color:#10b981;font-weight:700;margin-top:8px}
+.dobs{font-size:13px;color:#7a8ba8;margin-top:3px}
+.dph{width:80px;height:60px;border-radius:6px;object-fit:cover;margin-top:6px}
+.vf{display:flex;align-items:center;gap:8px;margin-top:10px}
+.dp{flex:1;display:flex;align-items:center;gap:5px;background:#1a2235;border-radius:99px;padding:5px 10px}
+.dp.in{background:#052e16;border:1px solid #166534}
+.dd{width:7px;height:7px;border-radius:50%;background:#7a8ba8;flex-shrink:0}
+.dp.in .dd{background:#10b981}
+.dt2{font-size:12px;font-weight:600;color:#7a8ba8}
+.dp.in .dt2{color:#10b981}
+.cb{background:#1e293b;color:#f0f4ff;border:none;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.cb.on{background:#3b82f6;color:#fff}
+.cb:disabled{opacity:0.35;cursor:not-allowed}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:none;align-items:flex-end}
+.modal-bg.on{display:flex}
+.modal{background:#f8fafc;color:#0f172a;border-radius:22px 22px 0 0;padding:22px;width:100%;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:13px}
+.mt{font-size:17px;font-weight:800}
+.mc{font-size:12px;color:#64748b;font-family:monospace}
+.md{font-size:12px;color:#0284c7;font-weight:600;margin-top:2px}
+.ml{font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.8px}
+.mo{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:15px;color:#0f172a;width:100%;min-height:90px;font-family:inherit;outline:none;resize:none}
+.mbs{display:flex;gap:10px}
+.mcancel{flex:1;padding:13px;border-radius:10px;background:#f1f5f9;border:none;font-weight:700;color:#64748b;cursor:pointer;font-family:inherit;font-size:14px}
+.msave{flex:2;padding:13px;border-radius:10px;background:#10b981;border:none;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;font-size:14px}
+.msave:disabled{background:#cbd5e1}
+.ph-row{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.ph-st{font-size:13px;font-weight:600}
+.ph-btn{background:#eff6ff;border:1px solid #bae6fd;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;color:#0284c7;cursor:pointer;font-family:inherit}
+.ph-prev{width:100%;border-radius:10px;max-height:180px;object-fit:cover;margin-top:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #1e2d45;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;color:#f0f4ff;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:200}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ROLE PICKER -->
+<div id="pgRole" style="display:flex;flex-direction:column;min-height:100vh;">
+  <div style="background:linear-gradient(160deg,#0f172a,#1e3a5f);padding:60px 28px 50px">
+    <div style="font-size:34px;font-weight:900;letter-spacing:-1px;color:#f0f4ff">Site Visit</div>
+    <div style="font-size:14px;color:#64748b;margin-top:5px">Factory location tracking</div>
+  </div>
+  <div style="flex:1;background:#f8fafc;color:#0f172a;border-radius:24px 24px 0 0;padding:28px;margin-top:-20px;display:flex;flex-direction:column;gap:14px">
+    <button onclick="goAdmin()" style="background:#0f172a;color:#fff;border:none;border-radius:14px;padding:18px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:12px">
+      <span style="font-size:24px">🛠️</span> I am the Admin
+    </button>
+    <button onclick="goEmpLoad()" style="background:#1e3a5f;color:#fff;border:none;border-radius:14px;padding:18px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:12px">
+      <span style="font-size:24px">👷</span> I am the Employee
+    </button>
+    <div style="background:#f1f5f9;border-radius:12px;padding:14px;font-size:13px;color:#64748b;line-height:1.7">
+      Admin records GPS locations and generates a shareable link.<br>
+      Employee taps the link — locations load automatically.
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="pgAdmin" class="page">
+  <div class="hdr">
+    <h1>🗺️ Admin — Record Locations</h1>
+    <p>Walk to each site · capture GPS · share link</p>
+  </div>
+  <div class="scrl">
+    <div class="card">
+      <div class="lbl">Project / Visit Name</div>
+      <input id="projName" placeholder="e.g. Factory Inspection May 2026">
+    </div>
+    <div class="card">
+      <div class="lbl">New Location</div>
+      <input id="locName" placeholder="Location name (e.g. Machine #4)" oninput="upd()">
+      <button class="btn b-blue" id="gpsBtn" onclick="getGPS()">📍 Capture Current GPS</button>
+      <div class="gps-ok" id="gpsOk">
+        <div class="gps-c" id="gpsC"></div>
+        <div class="gps-a" id="gpsA"></div>
+      </div>
+      <div class="gps-err" id="gpsErr"></div>
+      <button class="btn b-dark" id="addBtn" onclick="addLoc()" disabled>+ Add to List</button>
+    </div>
+    <div class="lbl">Recorded Locations (<span id="cnt">0</span>)</div>
+    <div id="locList"><div class="empty">No locations yet. Walk to a site and add it above.</div></div>
+  </div>
+  <div class="ftr">
+    <button class="btn b-green" id="shareBtn" onclick="genLink()" disabled>🔗 Generate Link for Employee</button>
+  </div>
+</div>
+
+<!-- LINK PAGE -->
+<div id="pgLink" class="page">
+  <div class="hdr"><h1>✅ Link Ready!</h1><p>Share this link with the employee</p></div>
+  <div class="scrl">
+    <div class="card">
+      <div class="lbl">Employee Link</div>
+      <div class="link-box">
+        <div class="link-url" id="linkUrl"></div>
+        <div style="font-size:12px;color:#86efac">Tap Copy then send via WhatsApp</div>
+      </div>
+      <button class="btn b-blue" onclick="copyLink()">📋 Copy Link</button>
+      <button class="btn b-orange" onclick="shareLink()">📤 Share via WhatsApp</button>
+    </div>
+    <div class="card">
+      <div class="lbl">Summary</div>
+      <div id="linkSum" style="font-size:14px;color:#7a8ba8;line-height:1.8"></div>
+    </div>
+    <button class="btn b-dark" onclick="goAdmin()">← Add More Locations</button>
+  </div>
+</div>
+
+<!-- EMPLOYEE PAGE -->
+<div id="pgEmp" class="page">
+  <div class="hdr" style="position:sticky;top:0;z-index:10">
+    <div style="font-size:12px;color:#7a8ba8;margin-bottom:4px">Site Visit — Employee</div>
+    <h1 id="empTitle" style="font-size:17px"></h1>
+    <div style="font-size:12px;color:#7a8ba8;margin-top:2px" id="empCnt"></div>
+    <div class="prog"><div class="prog-f" id="progF" style="width:0%"></div></div>
+    <div class="gps-st" id="empGps"><span class="g-off">⟳ Acquiring GPS…</span></div>
+  </div>
+  <div class="scrl" id="empList"></div>
+  <div class="ftr" style="display:flex;flex-direction:column;gap:8px">
+    <div id="allDone" style="display:none;text-align:center;color:#10b981;font-weight:800;font-size:14px">✓ All locations visited!</div>
+    <button class="btn b-green" id="expBtn" onclick="exportRep()" disabled>📤 Send Report</button>
+  </div>
+</div>
+
+<!-- EMP LOAD PAGE (fallback) -->
+<div id="pgEmpLoad" class="page">
+  <div class="hdr"><h1>👷 Employee</h1><p>Load your locations</p></div>
+  <div class="scrl">
+    <div class="card">
+      <div class="lbl">Paste Link from Admin</div>
+      <input id="manLink" placeholder="Paste the link here…">
+      <button class="btn b-blue" onclick="loadManual()">Load Locations</button>
+    </div>
+    <div style="text-align:center;color:#7a8ba8;font-size:13px">— or —</div>
+    <div class="card">
+      <div class="lbl">Load JSON File</div>
+      <button class="btn b-dark" onclick="document.getElementById('fileIn').click()">📂 Choose File</button>
+      <input type="file" id="fileIn" accept=".json" style="display:none" onchange="loadFile(event)">
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="mt" id="mTitle"></div>
+    <div class="mc" id="mCoord"></div>
+    <div class="md" id="mDist"></div>
+    <div>
+      <div class="ml" style="margin-bottom:7px">Photo *</div>
+      <input type="file" id="photoIn" accept="image/*" capture="environment" style="display:none" onchange="photoSel(event)">
+      <img id="mPrev" class="ph-prev" style="display:none">
+      <div class="ph-row">
+        <span class="ph-st" id="phSt" style="color:#f59e0b">📷 Camera opening…</span>
+        <button class="ph-btn" onclick="document.getElementById('photoIn').click()">Retake</button>
+      </div>
+    </div>
+    <div>
+      <div class="ml" style="margin-bottom:7px">Observation *</div>
+      <textarea class="mo" id="mObs" placeholder="Describe what you observe at this location…"></textarea>
+    </div>
+    <div class="mbs">
+      <button class="mcancel" onclick="closeModal()">Cancel</button>
+      <button class="msave" id="mSave" onclick="saveVisit()">✓ Confirm Visit</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let aLocs=[], aGPS=null, project=null, visits={}, uLoc=null, wid=null, aid=null;
+const R=50;
+
+function pg(id){
+  ['pgRole','pgAdmin','pgLink','pgEmp','pgEmpLoad'].forEach(s=>{
+    const e=document.getElementById(s);
+    e.style.display='none'; e.classList.remove('on');
+  });
+  const t=document.getElementById(id);
+  t.style.display='flex'; t.classList.add('on');
+}
+
+function toast(m,d=2500){
+  const t=document.getElementById('toast');
+  t.textContent=m; t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),d);
+}
+
+function dm(a,b,c,d){
+  const R=6371000,r=Math.PI/180,dL=(c-a)*r,dO=(d-b)*r;
+  const x=Math.sin(dL/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dO/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+
+function ft(i){return i?new Date(i).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';}
+function fd(i){return new Date(i).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});}
+
+// ── Init ──
+window.addEventListener('load',()=>{
+  const p=new URLSearchParams(location.search);
+  if(p.get('d')){try{const d=JSON.parse(atob(p.get('d')));if(d.locations?.length){loadProj(d);return;}}catch(e){}}
+  const h=location.hash;
+  if(h.startsWith('#data=')){try{const d=JSON.parse(atob(decodeURIComponent(h.slice(6))));if(d.locations?.length){loadProj(d);return;}}catch(e){}}
+  pg('pgRole');
+});
+
+function goAdmin(){pg('pgAdmin');renderA();}
+function goEmpLoad(){pg('pgEmpLoad');}
+
+// ── Admin GPS ──
+function upd(){document.getElementById('addBtn').disabled=!document.getElementById('locName').value.trim()||!aGPS;}
+
+function getGPS(){
+  const btn=document.getElementById('gpsBtn');
+  btn.textContent='⟳ Getting GPS…'; btn.disabled=true;
+  document.getElementById('gpsOk').classList.remove('on');
+  document.getElementById('gpsErr').classList.remove('on');
+  aGPS=null; upd();
+  if(!navigator.geolocation){
+    document.getElementById('gpsErr').textContent='GPS not supported.';
+    document.getElementById('gpsErr').classList.add('on');
+    btn.textContent='📍 Capture Current GPS'; btn.disabled=false; return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      aGPS={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy)};
+      document.getElementById('gpsC').textContent=aGPS.lat.toFixed(6)+', '+aGPS.lng.toFixed(6);
+      document.getElementById('gpsA').textContent='± '+aGPS.acc+'m accuracy';
+      document.getElementById('gpsOk').classList.add('on');
+      btn.textContent='📍 Capture Current GPS'; btn.disabled=false; upd();
+    },
+    err=>{
+      document.getElementById('gpsErr').textContent='⚠ '+err.message;
+      document.getElementById('gpsErr').classList.add('on');
+      btn.textContent='📍 Try Again'; btn.disabled=false;
+    },
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+  );
+}
+
+function addLoc(){
+  const n=document.getElementById('locName').value.trim();
+  if(!n||!aGPS) return;
+  aLocs.push({id:'l'+Date.now(),name:n,lat:aGPS.lat,lng:aGPS.lng,acc:aGPS.acc,addedAt:new Date().toISOString()});
+  document.getElementById('locName').value='';
+  aGPS=null; document.getElementById('gpsOk').classList.remove('on');
+  upd(); renderA(); toast('✓ Location added!');
+}
+
+function delLoc(id){
+  if(!confirm('Remove this location?')) return;
+  aLocs=aLocs.filter(l=>l.id!==id); renderA();
+}
+
+function renderA(){
+  document.getElementById('cnt').textContent=aLocs.length;
+  document.getElementById('shareBtn').disabled=aLocs.length===0;
+  const el=document.getElementById('locList');
+  if(!aLocs.length){el.innerHTML='<div class="empty">No locations yet.</div>';return;}
+  el.innerHTML=aLocs.map((l,i)=>`
+    <div class="li">
+      <div class="li-n">${i+1}</div>
+      <div class="li-i"><div class="li-name">${l.name}</div><div class="li-c">${l.lat.toFixed(6)}, ${l.lng.toFixed(6)}</div></div>
+      <button class="li-del" onclick="delLoc('${l.id}')">✕</button>
+    </div>`).join('');
+}
+
+// ── Admin Link ──
+function genLink(){
+  const proj=document.getElementById('projName').value.trim()||'Site Visit';
+  if(!aLocs.length){toast('⚠ Add at least one location!');return;}
+  const data={project:proj,exportedAt:new Date().toISOString(),locations:aLocs};
+  const url=location.origin+location.pathname+'?d='+btoa(JSON.stringify(data));
+  document.getElementById('linkUrl').textContent=url;
+  document.getElementById('linkSum').innerHTML='<b>Project:</b> '+proj+'<br><b>Locations:</b> '+aLocs.length+'<br>'+aLocs.map((l,i)=>(i+1)+'. '+l.name).join('<br>');
+  pg('pgLink');
+}
+
+function copyLink(){
+  const url=document.getElementById('linkUrl').textContent;
+  navigator.clipboard.writeText(url).then(()=>toast('✓ Link copied!')).catch(()=>{
+    const i=document.createElement('input');i.value=url;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);toast('✓ Link copied!');
+  });
+}
+
+function shareLink(){
+  const url=document.getElementById('linkUrl').textContent;
+  const proj=document.getElementById('projName').value.trim()||'Site Visit';
+  if(navigator.share){navigator.share({title:proj,text:'Site visit locations for: '+proj,url});}
+  else{window.open('https://wa.me/?text='+encodeURIComponent('Site visit locations for: '+proj+'\n\n'+url),'_blank');}
+}
+
+// ── Employee Load ──
+function loadProj(data){
+  project=data; visits={};
+  pg('pgEmp');
+  document.getElementById('empTitle').textContent=project.project;
+  startGPS(); renderE();
+}
+
+function loadManual(){
+  const v=document.getElementById('manLink').value.trim();
+  try{
+    let enc=v.includes('?d=')?v.split('?d=')[1].split('#')[0]:v.includes('#data=')?v.split('#data=')[1]:v;
+    const d=JSON.parse(atob(enc));
+    if(!d.locations?.length) throw new Error('No locations.');
+    loadProj(d);
+  }catch(e){toast('⚠ Invalid link.');}
+}
+
+function loadFile(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{try{loadProj(JSON.parse(ev.target.result));}catch{toast('⚠ Invalid file.');}};
+  r.readAsText(f);
+}
+
+// ── Employee GPS ──
+function startGPS(){
+  if(!navigator.geolocation) return;
+  wid=navigator.geolocation.watchPosition(
+    pos=>{uLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};document.getElementById('empGps').innerHTML='<span class="g-on">● GPS active</span>';renderE();},
+    ()=>{document.getElementById('empGps').innerHTML='<span class="g-off">⚠ Enable location in Chrome settings</span>';},
+    {enableHighAccuracy:true,maximumAge:5000}
+  );
+}
+
+// ── Employee Render ──
+function renderE(){
+  if(!project) return;
+  const tot=project.locations.length, done=Object.keys(visits).length;
+  document.getElementById('empCnt').textContent=done+' of '+tot+' confirmed';
+  document.getElementById('progF').style.width=(tot>0?(done/tot)*100:0)+'%';
+  document.getElementById('allDone').style.display=done===tot&&tot>0?'block':'none';
+  document.getElementById('expBtn').disabled=done===0;
+  document.getElementById('expBtn').textContent=done===tot?'📤 Send Report (XML + PDF)':'📤 Send Partial Report ('+done+'/'+tot+')';
+
+  document.getElementById('empList').innerHTML=project.locations.map((loc,i)=>{
+    const v=visits[loc.id];
+    const dist=uLoc?Math.round(dm(uLoc.lat,uLoc.lng,loc.lat,loc.lng)):null;
+    const inZ=dist!==null&&dist<=(loc.radius||R);
+    if(v) return `
+      <div class="vc done">
+        <div class="vb">
+          <div class="vt">
+            <div><div class="v-stop">Stop ${i+1}</div><div class="v-name">${loc.name}</div><div class="v-coord">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</div></div>
+            <div class="badge b-done">✓ Done</div>
+          </div>
+          <div class="dt">Confirmed at ${ft(v.visitedAt)}</div>
+          <div class="dobs">${v.obs}</div>
+          ${v.photo?'<img class="dph" src="'+v.photo+'">':''}
+        </div>
+      </div>`;
+    return `
+      <div class="vc">
+        <div class="vb">
+          <div class="vt">
+            <div><div class="v-stop">Stop ${i+1}</div><div class="v-name">${loc.name}</div><div class="v-coord">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</div></div>
+            <div class="badge b-pend">Pending</div>
+          </div>
+          <div class="vf">
+            <div class="dp ${inZ?'in':''}"><div class="dd"></div><div class="dt2">${dist!==null?(inZ?dist+'m — in zone ✓':dist+'m away'):'Getting GPS…'}</div></div>
+            <button class="cb ${inZ?'on':''}" ${inZ?'':'disabled'} onclick="openM('${loc.id}')">Confirm Visit</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Modal ──
+function openM(id){
+  aid=id;
+  const loc=project.locations.find(l=>l.id===id);
+  document.getElementById('mTitle').textContent=loc.name;
+  document.getElementById('mCoord').textContent=loc.lat.toFixed(6)+', '+loc.lng.toFixed(6);
+  document.getElementById('mDist').textContent=uLoc?'Your distance: '+Math.round(dm(uLoc.lat,uLoc.lng,loc.lat,loc.lng))+'m':'';
+  document.getElementById('mObs').value='';
+  document.getElementById('mPrev').style.display='none';
+  document.getElementById('mPrev').src='';
+  document.getElementById('photoIn').value='';
+  document.getElementById('phSt').textContent='📷 Camera opening…';
+  document.getElementById('phSt').style.color='#f59e0b';
+  document.getElementById('modal').classList.add('on');
+  // Open camera automatically
+  setTimeout(()=>document.getElementById('photoIn').click(), 300);
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('on');aid=null;}
+
+function photoSel(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    document.getElementById('mPrev').src=ev.target.result;
+    document.getElementById('mPrev').style.display='block';
+    document.getElementById('phSt').textContent='✓ Photo taken';
+    document.getElementById('phSt').style.color='#10b981';
+  };
+  r.readAsDataURL(f);
+}
+
+function saveVisit(){
+  const obs=document.getElementById('mObs').value.trim();
+  if(!obs){toast('⚠ Write an observation first.');return;}
+  const photo=document.getElementById('mPrev').src;
+  visits[aid]={obs,photo:photo&&photo.startsWith('data:')?photo:null,visitedAt:new Date().toISOString(),lat:uLoc?.lat,lng:uLoc?.lng};
+  closeModal(); renderE(); toast('✓ Visit confirmed!');
+}
+
+// ── Export ──
+function exportRep(){
+  const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const slug=project.project.replace(/\s+/g,'_');
+  const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<visit_report>\n  <project>${esc(project.project)}</project>\n  <report_date>${fd(new Date())}</report_date>\n  <submitted_at>${new Date().toISOString()}</submitted_at>\n  <total>${project.locations.length}</total>\n  <visited>${Object.keys(visits).length}</visited>\n  <locations>\n`+
+    project.locations.map(loc=>{const v=visits[loc.id];return `    <location>\n      <name>${esc(loc.name)}</name>\n      <target_lat>${loc.lat}</target_lat>\n      <target_lng>${loc.lng}</target_lng>\n      <visited>${v?'true':'false'}</visited>\n      <visited_at>${esc(v?v.visitedAt:'')}</visited_at>\n      <observation>${esc(v?v.obs:'')}</observation>\n      <photo>${v&&v.photo?'attached':'none'}</photo>\n    </location>`;}).join('\n')+
+    '\n  </locations>\n</visit_report>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));a.download=slug+'_report.xml';a.click();
+  setTimeout(()=>{
+    const rows=project.locations.map((loc,i)=>{const v=visits[loc.id];return `<tr><td>${i+1}</td><td><b>${esc(loc.name)}</b></td><td style="color:${v?'#16a34a':'#dc2626'};font-weight:700">${v?'✓ VISITED':'✗ NOT VISITED'}</td><td>${ft(v?v.visitedAt:null)}</td><td>${esc(v?v.obs:'—')}</td><td>${v&&v.photo?'<img src="'+v.photo+'" style="max-width:80px;border-radius:4px">':'—'}</td></tr>`;}).join('');
+    const w=window.open('','_blank');
+    w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:sans-serif;padding:20px}h1{font-size:20px;margin-bottom:4px}p{color:#64748b;font-size:13px;margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}th{background:#0f172a;color:#fff;padding:8px;text-align:left}td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:top}tr:nth-child(even) td{background:#f8fafc}</style></head><body><h1>'+esc(project.project)+'</h1><p>Report Date: '+fd(new Date())+'</p><p>Visited: <b>'+Object.keys(visits).length+' / '+project.locations.length+'</b> locations</p><table><thead><tr><th>#</th><th>Location</th><th>Status</th><th>Time</th><th>Observation</th><th>Photo</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>');
+    w.document.close(); setTimeout(()=>w.print(),500);
+  },800);
+  toast('✓ XML downloaded! PDF opening…',3500);
+}
+</script>
+</body>
+</html>
